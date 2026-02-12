@@ -1,0 +1,26 @@
+# Local development overrides for store chart
+global:
+  baseDomain: local
+  ingressClass: nginx
+
+wordpress:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 384Mi
+  env:
+    WP_DEBUG: "true"
+
+mariadb:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 384Mi
+  storage:
+    size: 1Gi

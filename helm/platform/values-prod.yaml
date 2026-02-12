@@ -1,0 +1,41 @@
+# Production environment overrides
+global:
+  domain: stores.urumi.example.com
+  ingressClass: nginx
+
+backend:
+  replicaCount: 2
+  image:
+    pullPolicy: Always
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  env:
+    LOG_LEVEL: info
+    NODE_ENV: production
+
+dashboard:
+  replicaCount: 2
+  image:
+    pullPolicy: Always
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  tls:
+    - secretName: platform-tls
+      hosts:
+        - stores.urumi.example.com

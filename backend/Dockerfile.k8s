@@ -1,0 +1,41 @@
+# Build from project root: docker build -f backend/Dockerfile.k8s -t urumi/backend:latest .
+FROM node:20-alpine
+
+# Install helm and kubectl
+RUN apk add --no-cache curl bash openssl && \
+    # Install kubectl
+    curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && \
+    chmod +x kubectl && \
+    mv kubectl /usr/local/bin/ && \
+    # Install helm
+    curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash && \
+    # Cleanup
+    rm -rf /var/cache/apk/*
+
+WORKDIR /app
+
+# Copy backend package files
+COPY backend/package*.json ./
+
+# Install dependencies
+RUN npm ci --only=production
+
+# Copy backend source
+COPY backend/src ./src
+
+# Copy helm store chart (for provisioning)
+COPY helm/store ./helm/store
+
+# Create data directory for state persistence
+RUN mkdir -p /app/data
+
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001 -G nodejs && \
+    chown -R nodejs:nodejs /app
+
+USER nodejs
+
+EXPOSE 3001
+
+CMD ["node", "src/index.js"]

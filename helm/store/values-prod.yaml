@@ -1,0 +1,32 @@
+# Production overrides for store chart
+global:
+  baseDomain: urumi.example.com
+  ingressClass: nginx
+
+wordpress:
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  env:
+    WP_DEBUG: "false"
+
+mariadb:
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 1
+      memory: 1Gi
+  storage:
+    size: 5Gi
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod

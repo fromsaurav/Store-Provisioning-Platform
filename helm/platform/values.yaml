@@ -1,0 +1,68 @@
+# Default values for platform chart
+# This is a YAML-formatted file.
+
+global:
+  domain: platform.local
+  ingressClass: nginx
+
+backend:
+  replicaCount: 2
+  image:
+    repository: urumi/backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 3001
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    LOG_LEVEL: info
+    NODE_ENV: production
+  # Single-active provisioner: only replica with ordinal 0 can provision stores
+  # NOTE: This only works with StatefulSets. Disabled for Deployments.
+  # For Deployments, all replicas can provision (Kubernetes handles concurrency)
+  activeProvisioner:
+    enabled: false
+    # The pod name suffix that identifies the active provisioner
+    ordinal: "0"
+  # Horizontal Pod Autoscaler settings
+  hpa:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 4
+    targetCPUUtilizationPercentage: 70
+
+dashboard:
+  replicaCount: 2
+  image:
+    repository: urumi/dashboard
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  tls: []
+
+serviceAccount:
+  create: true
+  name: urumi-platform
+
+rbac:
+  create: true
+

@@ -1,0 +1,22 @@
+# Kind cluster configuration for Urumi Store Provisioning Platform
+# This config exposes ports 80/443 for ingress-nginx controller
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: urumi-stores
+nodes:
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      # HTTP - maps host port 80 to container port 80
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      # HTTPS - maps host port 443 to container port 443
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP

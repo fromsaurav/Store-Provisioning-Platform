@@ -1,0 +1,90 @@
+# Default values for store chart
+
+# Store metadata (set by backend during provision)
+storeId: ""
+storeName: "My Store"
+storeType: "woocommerce"
+
+# Domain configuration
+global:
+  baseDomain: local
+  ingressClass: nginx
+
+# WordPress + WooCommerce
+wordpress:
+  image:
+    repository: urumi/store
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  env:
+    WP_DEBUG: "false"
+  # Admin credentials (password stored in Secret)
+  admin:
+    user: "admin"
+    email: "admin@store.local"
+
+# MariaDB database
+mariadb:
+  image:
+    repository: mariadb
+    tag: "10.11"
+    pullPolicy: IfNotPresent
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  storage:
+    size: 2Gi
+    storageClass: ""  # Use default
+
+# Secrets (generated if not provided)
+secrets:
+  # MariaDB credentials
+  mariadbRootPassword: ""
+  mariadbDatabase: "wordpress"
+  mariadbUser: "wordpress"
+  mariadbPassword: ""
+  # WordPress admin password (auto-generated if empty)
+  wpAdminPassword: ""
+
+# Ingress
+ingress:
+  enabled: true
+  className: nginx
+  annotations: {}
+  tls: []
+
+# ResourceQuota (applied to namespace by backend, listed here for documentation)
+resourceQuota:
+  enabled: true
+  requests:
+    cpu: "500m"
+    memory: "512Mi"
+  limits:
+    cpu: "1"
+    memory: "1Gi"
+  storage: "5Gi"
+  pvcs: "2"
+
+# LimitRange defaults
+limitRange:
+  enabled: true
+  defaultCpu: "200m"
+  defaultMemory: "256Mi"
+  defaultRequestCpu: "100m"
+  defaultRequestMemory: "128Mi"
+
+# NetworkPolicy (optional)
+networkPolicy:
+  enabled: false

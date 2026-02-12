@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# Runtime data (store state, audit logs)
+data/
+
+# Logs
+*.log
+npm-debug.log*
